@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة DNA التعليمية</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    direction:rtl;
+    text-align:center;
+    overflow:hidden;
+    background:linear-gradient(135deg,#001f3f,#0074D9,#7FDBFF);
+    color:white;
+    @media (max-width:600px){
+
+.card{
+    width:90%;
+    padding:20px;
+}
+
+button{
+    width:90%;
+    font-size:20px;
+}
+
+.dna{
+    font-size:60px;
+}
+
+h1{
+    font-size:28px;
+}
+
+#question{
+    font-size:22px;
+}
+
+}
+}
+
+.bg{
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    z-index:-1;
+    overflow:hidden;
+}
+
+.bg span{
+    position:absolute;
+    font-size:40px;
+    color:rgba(255,255,255,0.15);
+    animation:move 10s linear infinite;
+}
+
+@keyframes move{
+    0%{
+        transform:translateY(100vh) rotate(0deg);
+    }
+    100%{
+        transform:translateY(-120vh) rotate(360deg);
+    }
+}
+
+.container{
+    margin-top:60px;
+}
+
+.card{
+    width:380px;
+    margin:auto;
+    padding:30px;
+    border-radius:25px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+#question{
+    font-size:28px;
+    margin-top:20px;
+}
+
+.dna{
+    font-size:80px;
+    margin:20px;
+    color:#FFD700;
+}
+
+button{
+    padding:12px;
+    margin:8px;
+    border:none;
+    border-radius:12px;
+    font-size:18px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.1);
+}
+
+.answerBtn{
+    background:white;
+    min-width:120px;
+}
+
+.startBtn{
+    background:#2ECC40;
+    color:white;
+    width:180px;
+}
+
+#timer,#score,#level{
+    font-size:22px;
+    margin-top:10px;
+}
+
+#result{
+    margin-top:15px;
+    font-size:24px;
+}
+
+.hidden{
+    display:none;
+}
+
+input{
+    width:220px;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    text-align:center;
+    font-size:18px;
+}
+
+table{
+    width:300px;
+    margin:auto;
+    margin-top:20px;
+    border-collapse:collapse;
+    background:white;
+    color:black;
+}
+
+th,td{
+    border:1px solid black;
+    padding:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="bg" id="bg"></div>
+
+<!-- شاشة البداية -->
+<div id="startScreen" class="container">
+    <div class="card">
+
+        <h1>🧬 لعبة DNA التعليمية</h1>
+
+        <p>
+        اختبر معلوماتك عن القواعد النيتروجينية
+        والـ DNA
+        </p>
+
+        <input type="text"
+        id="playerName"
+        placeholder="اكتب اسمك">
+
+        <br><br>
+
+        <button class="startBtn"
+        onclick="startGame()">
+        ابدأ اللعبة
+        </button>
+
+    </div>
+</div>
+
+<!-- شاشة اللعبة -->
+<div id="gameScreen"
+class="container hidden">
+
+<div class="card">
+
+<h1>
+🧬 المستوى
+<span id="level">1</span>
+</h1>
+
+<h2 id="question">
+السؤال هنا
+</h2>
+
+<div id="timer">
+⏱️ الوقت: 10
+</div>
+
+<div class="dna"
+id="dnaQuestion">
+A
+</div>
+
+<div id="answers"></div>
+
+<div id="result"></div>
+
+<div id="score">
+النقاط: 0
+</div>
+
+</div>
+</div>
+
+<!-- شاشة النهاية -->
+<div id="endScreen"
+class="container hidden">
+
+<div class="card">
+
+<h1>🎉 انتهت اللعبة</h1>
+
+<h2 id="finalScore"></h2>
+
+<h3>🏆 ترتيب الدرجات</h3>
+
+<table>
+
+<thead>
+<tr>
+<th>الاسم</th>
+<th>النقاط</th>
+</tr>
+</thead>
+
+<tbody id="leaderboard"></tbody>
+
+</table>
+
+<br>
+
+<button class="startBtn"
+onclick="restartGame()">
+
+إعادة اللعب
+
+</button>
+
+</div>
+</div>
+
+<script>
+
+const questionsData = [
+
+{
+question:"ما القاعدة التي ترتبط مع الأدينين A ؟",
+base:"A",
+answer:"T"
+},
+
+{
+question:"ما القاعدة المكملة للثايمين T ؟",
+base:"T",
+answer:"A"
+},
+
+{
+question:"أي قاعدة ترتبط مع الجوانين G ؟",
+base:"G",
+answer:"C"
+},
+
+{
+question:"أي قاعدة ترتبط مع السيتوسين C ؟",
+base:"C",
+answer:"G"
+},
+
+{
+question:"أي زوج من القواعد يعتبر صحيحًا في DNA؟",
+base:"A ↔ ؟",
+answer:"T"
+},
+
+{
+question:"أي قاعدة لا ترتبط مع A ؟",
+base:"A",
+answer:"C"
+},
+
+{
+question:"أي قاعدة لا ترتبط مع G ؟",
+base:"G",
+answer:"T"
+},
+
+{
+question:"كم عدد القواعد النيتروجينية في DNA؟",
+base:"؟",
+answer:"4"
+},
+
+{
+question:"ما وظيفة DNA الأساسية؟",
+base:"DNA",
+answer:"حفظ المعلومات الوراثية"
+}
+
+];
+
+let score = 0;
+let level = 1;
+let questions = 0;
+let current = "";
+let timer;
+let timeLeft = 10;
+let player = "";
+
+function createBackground(){
+
+const bg = document.getElementById("bg");
+
+for(let i=0;i<30;i++){let span =
+document.createElement("span");
+
+span.innerHTML = "🧬";
+
+span.style.left =
+Math.random()*100 + "vw";
+
+span.style.fontSize =
+(20 + Math.random()*40)+"px";
+
+span.style.animationDuration =
+(5 + Math.random()*10)+"s";
+
+bg.appendChild(span);
+
+}
+
+}
+
+createBackground();
+
+function startGame(){
+
+player =
+document.getElementById("playerName").value;
+
+if(player.trim() === ""){
+alert("اكتب اسمك");
+return;
+}
+
+document.getElementById("startScreen")
+.classList.add("hidden");
+
+document.getElementById("gameScreen")
+.classList.remove("hidden");
+
+newQuestion();
+
+}
+
+function newQuestion(){
+
+const randomQuestion =
+questionsData[
+Math.floor(
+Math.random()*questionsData.length
+)
+];
+
+current = randomQuestion.answer;
+
+document.getElementById("question")
+.innerText =
+randomQuestion.question;
+
+document.getElementById("dnaQuestion")
+.innerText =
+randomQuestion.base;
+
+document.getElementById("result")
+.innerText = "";
+
+showAnswers();
+
+startTimer();
+
+}
+
+function showAnswers(){
+
+let choices = [
+"A","T","C","G",
+"4",
+"حفظ المعلومات الوراثية"
+];
+
+choices =
+choices.sort(()=>
+Math.random()-0.5
+);
+
+let html = "";
+
+choices.forEach(choice=>{
+
+html += `
+<button class="answerBtn"
+onclick="checkAnswer('${choice}')">
+${choice}
+</button>
+`;
+
+});
+
+document.getElementById("answers")
+.innerHTML = html;
+
+}
+
+function checkAnswer(answer){
+
+clearInterval(timer);
+
+if(answer === current){
+
+document.getElementById("result")
+.innerHTML = "✅ إجابة صحيحة";
+
+score++;
+
+}else{
+
+document.getElementById("result")
+.innerHTML =
+"❌ خطأ! الإجابة الصحيحة: "
++ current;
+
+}
+
+questions++;
+
+if(score >= 5){
+level = 2;
+}
+
+if(score >= 10){
+level = 3;
+}
+
+document.getElementById("score")
+.innerText =
+"النقاط: " + score;
+
+document.getElementById("level")
+.innerText = level;
+
+if(questions >= 15){
+
+endGame();
+
+}else{
+
+setTimeout(newQuestion,1000);
+
+}
+
+}
+
+function startTimer(){
+
+timeLeft = 10;
+
+document.getElementById("timer")
+.innerText =
+"⏱️ الوقت: " + timeLeft;
+
+timer = setInterval(()=>{
+
+timeLeft--;
+
+document.getElementById("timer")
+.innerText =
+"⏱️ الوقت: " + timeLeft;
+
+if(timeLeft <= 0){
+
+clearInterval(timer);
+
+questions++;
+
+document.getElementById("result")
+.innerHTML =
+"⌛ انتهى الوقت";
+
+if(questions >= 15){
+
+endGame();
+
+}else{
+
+setTimeout(newQuestion,1000);
+
+}
+
+}
+
+},1000);
+
+}
+
+function endGame(){
+
+document.getElementById("gameScreen")
+.classList.add("hidden");
+
+document.getElementById("endScreen")
+.classList.remove("hidden");
+
+document.getElementById("finalScore")
+.innerText =
+player + " حصل على "
++ score + " نقطة";
+
+saveScore();
+
+showLeaderboard();
+
+}
+
+function saveScore(){
+
+let scores =
+JSON.parse(
+localStorage.getItem("dnaScores")
+) || [];
+
+scores.push({
+name:player,
+score:score
+});
+
+scores.sort((a,b)=>
+b.score - a.score
+);
+
+localStorage.setItem(
+"dnaScores",
+JSON.stringify(scores)
+);
+
+}
+
+function showLeaderboard(){
+
+let scores =
+JSON.parse(
+localStorage.getItem("dnaScores")
+) || [];
+
+let table =
+document.getElementById("leaderboard");
+
+table.innerHTML = "";
+
+scores.slice(0,5).forEach(s=>{
+
+table.innerHTML += `
+<tr>
+<td>${s.name}</td>
+<td>${s.score}</td>
+</tr>
+`;
+
+});
+
+}
+
+function restartGame(){
+
+score = 0;
+level = 1;
+questions = 0;
+
+document.getElementById("endScreen")
+.classList.add("hidden");
+
+document.getElementById("gameScreen")
+.classList.remove("hidden");
+
+document.getElementById("score")
+.innerText = "النقاط: 0";
+
+document.getElementById("level")
+.innerText = "1";
+
+newQuestion();
+
+}
+
+</script>
+
+</body>
+</html>
